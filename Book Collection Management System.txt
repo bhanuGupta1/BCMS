@@ -1,0 +1,86 @@
+Book Collection Management System:
+
+SQL Commands to Create Tables:
+
+-- Create UserData Table
+CREATE TABLE IF NOT EXISTS UserData (
+    UserID INTEGER PRIMARY KEY,  -- Unique ID for each user
+    UserName TEXT,               -- Name of the user
+    Email TEXT UNIQUE NOT NULL,  -- Email address of the user (must be unique and not null)
+    Password TEXT NOT NULL       -- Password of the user (cannot be null)
+);
+
+-- Create GenreData Table
+CREATE TABLE IF NOT EXISTS GenreData (
+    GenreID INTEGER PRIMARY KEY,         -- Unique ID for each genre
+    GenreName TEXT NOT NULL,             -- Name of the genre (cannot be null)
+    TotalBooksRead INTEGER,              -- Total number of books read in this genre
+    CurrentlyReading INTEGER            -- Number of books currently being read in this genre
+);
+
+-- Create BookData Table
+CREATE TABLE IF NOT EXISTS BookData (
+    BookID INTEGER PRIMARY KEY,        -- Unique ID for each book
+    Title TEXT NOT NULL,               -- Title of the book (cannot be null)
+    Author TEXT,                       -- Author of the book
+    DateOfIssue DATE,                  -- Date when the book was issued
+    ISBN TEXT UNIQUE NOT NULL,         -- ISBN number of the book (must be unique and not null)
+    Description TEXT,                  -- Description of the book
+    CoverImage BLOB,                   -- Cover image of the book (binary data)
+    Publisher TEXT,                    -- Publisher of the book
+    BookCost FLOAT,                    -- Cost of the book
+    IsLoanedOut BOOLEAN,               -- Loan status of the book (true or false)
+    UserID INTEGER,                    -- ID of the user owning the book (foreign key)
+    GenreID INTEGER,                   -- ID of the genre the book belongs to (foreign key)
+    FOREIGN KEY (UserID) REFERENCES UserData(UserID),
+    FOREIGN KEY (GenreID) REFERENCES GenreData(GenreID)
+);
+
+-- Create FriendsData Table
+CREATE TABLE IF NOT EXISTS FriendsData (
+    FriendID INTEGER PRIMARY KEY,    -- Unique ID for each friend
+    FriendName TEXT,                 -- Name of the friend
+    Email TEXT,                      -- Email address of the friend
+    ContactNumber TEXT,              -- Contact number of the friend
+    UserID INTEGER,                  -- ID of the user associated with this friend (foreign key)
+    FOREIGN KEY (UserID) REFERENCES UserData(UserID)
+);
+
+-- Create LoanData Table
+CREATE TABLE IF NOT EXISTS LoanData (
+    LoanID INTEGER PRIMARY KEY,    -- Unique ID for each loan
+    BookID INTEGER,                -- ID of the book being loaned (foreign key)
+    FriendID INTEGER,              -- ID of the friend to whom the book is loaned (foreign key)
+    LoanDate DATE,                 -- Date when the book was loaned
+    DueDate DATE,                  -- Due date for the book to be returned
+    ReturnDate DATE,               -- Date when the book was actually returned
+    FOREIGN KEY (BookID) REFERENCES BookData(BookID),
+    FOREIGN KEY (FriendID) REFERENCES FriendsData(FriendID)
+);
+
+-- Create ReadingProgressData Table
+CREATE TABLE IF NOT EXISTS ReadingProgressData (
+    ReadingID INTEGER PRIMARY KEY,  -- Unique ID for each reading progress record
+    BookID INTEGER UNIQUE,          -- ID of the book being read (must be unique, foreign key)
+    Progress FLOAT,                 -- Reading progress percentage (e.g., 50.0 for 50%)
+    StartDate DATE,                 -- Start date of reading
+    EndDate DATE,                   -- End date of reading
+    PagesRead INTEGER,              -- Total number of pages read
+    PageNumbersRead TEXT,           -- Specific page numbers read during the session (e.g., "1-50")
+    FOREIGN KEY (BookID) REFERENCES BookData(BookID)
+);
+
+
+SQL Commands for Use Cases and User Stories:
+
+1. Manage Book Collection:
+
+   -- Add a new book
+   INSERT INTO BookData (Title, Author, DateOfIssue, ISBN, Description, Publisher, BookCost, IsLoanedOut, UserID, GenreID)
+   VALUES ('Sample Book', 'Author Name', '2024-09-15', '1234567890', 'A sample book description', 'Sample Publisher', 19.99, 0, 1, 1);
+
+   -- Edit book details
+   UPDATE BookData
+   SET Title = 'Updated Book Title'
+   WHERE BookID = 1;
+
